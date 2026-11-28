@@ -10,14 +10,15 @@ release, tagged `v<version>` and titled "Eden NX2 <version>":
 | macOS (Apple Silicon) | `eden-macos-arm64.zip`, only with **Build macOS** ticked |
 | Android arm64 | `eden-android-arm64.apk` |
 
-There are no PGO builds after 1.0.0: their profiles no longer matched much of the code. The
-updater moves 1.0.0's PGO builds to the standard packages.
+There are no PGO builds: their profiles no longer matched much of the code. The updater moves
+PGO installs to the standard packages.
 
 ## Publish a release
 
 1. Push the commits you want to release to `nx2`.
-2. Optional: write the highlights. Either commit them as `RELEASE_NOTES.md` at the repository
-   root, or type them into the run's **notes** field (it takes priority).
+2. Optional: write the highlights. Either commit them as `docs/releases/<version>.md` (for example
+   `docs/releases/1.0.1.md`; see [1.0.0's](./releases/1.0.0.md)), or type them into the run's
+   **notes** field (it takes priority).
 3. GitHub → **Actions** → **release-binaries** → **Run workflow**, branch `nx2`:
    - **Version**: the new version as MAJOR.MINOR.PATCH, e.g. `1.0.0`. It must be higher than the
      last release, or the run stops before building. See *Choosing the version* below.
@@ -45,15 +46,13 @@ Versions are MAJOR.MINOR.PATCH, starting at 1.0.0:
 - **MAJOR** (1.4.2 → 2.0.0): a big change users should notice, such as dropping a platform or
   settings that don't carry over.
 
-The number never goes down and is never reused: the updater offers only higher versions. Releases
-before 1.0.0 were tagged `build-N` and count as older than every version.
+The number never goes down and is never reused: the updater offers only higher versions.
 
 ## What the notes contain
 
 - A short experimental-status line.
-- **Highlights**: the notes field or `RELEASE_NOTES.md`.
-- **Changes since** the previous release (its `v*` or earlier `build-*` tag): every commit, with a comparison
-  link. The first release links to [MIRROR_CHANGES.md](./MIRROR_CHANGES.md) instead.
+- **Highlights**: the notes field or `docs/releases/<version>.md`.
+- **Changes since** the previous release: every commit, with a comparison link. The first release links to [MIRROR_CHANGES.md](./MIRROR_CHANGES.md) instead.
 - Download tables and install notes for Android, Linux, Windows and macOS.
 
 Edit the notes afterwards on the release page if needed.
@@ -63,9 +62,6 @@ Edit the notes afterwards on the release page if needed.
 Desktop builds bake in the release tag (`v1.0.0`) and `EDEN_UPDATE_REPO` (this repository), and
 the built-in updater offers this repository's releases with a higher version. The app shows the
 version in its title bar and About dialog; the APK's version name is the same version.
-
-Builds from before 1.0.0 (`build-5`, `build-7`) only recognize `build-N` tags, so their updater
-doesn't see 1.0.0 and later: users of those builds download 1.0.0 once by hand.
 
 ## Android signing
 

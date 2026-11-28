@@ -55,7 +55,7 @@ LICHII_HOST = re.compile(r"\b[A-Za-z0-9-]*lichii[A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)
                          r"\.(?:me|com|net|org|dev|io|app)\b", re.I)
 
 # Documents that credit Lichii and Hokkaido by name.
-SKIP_TEXT = {"README.md", "RELEASE_NOTES.md", "docs/MIRROR_CHANGES.md", "docs/UPDATING.md",
+SKIP_TEXT = {"README.md", "docs/MIRROR_CHANGES.md", "docs/UPDATING.md",
              "docs/RELEASING.md", "tools/eden-nx2/apply_branding.py"}
 
 TEXT_SPECIFIC = [
@@ -285,7 +285,7 @@ def nx2_ui_strings(path, text):
 def rewrite_files():
     changed = 0
     for f in tracked():
-        if f in SKIP_TEXT or os.path.splitext(f)[1].lower() in BINARY_EXT:
+        if f in SKIP_TEXT or f.startswith("docs/releases/") or os.path.splitext(f)[1].lower() in BINARY_EXT:
             continue
         text = read(f)
         if text is None:
@@ -307,7 +307,7 @@ def check():
         if re.search(r"lichii", f, re.I):
             problems.append(f"path still says Lichii: {f}")
     for f in files:
-        if f in SKIP_TEXT or os.path.splitext(f)[1].lower() in BINARY_EXT:
+        if f in SKIP_TEXT or f.startswith("docs/releases/") or os.path.splitext(f)[1].lower() in BINARY_EXT:
             continue
         text = read(f)
         if text is None:

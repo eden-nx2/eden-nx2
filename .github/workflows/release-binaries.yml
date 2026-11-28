@@ -12,7 +12,7 @@ on:
         type: boolean
         default: true
       notes:
-        description: Highlights for the release notes (Markdown; empty uses RELEASE_NOTES.md if present)
+        description: Highlights for the release notes (Markdown; empty uses docs/releases/<version>.md if present)
         type: string
         default: ""
       prerelease:
@@ -62,7 +62,7 @@ jobs:
     steps:
       # One standard build per platform. The PGO builds (Linux with Eglantine's profile, Windows with
       # one trained on Ocarina of Time) were dropped after 1.0.0: their profiles no longer match
-      # much of the code, and Lichii measured the Linux one at about the normal build's speed. The
+      # much of the code, and Eden measured the Linux one at about the normal build's speed. The
       # pgo matrix fields and steps still work if a platform with "pgo": true is added back; PGO
       # builds of 1.0.0 update to the standard packages. Windows builds with clang-cl and ThinLTO
       # (MSVC still builds for development). macOS only when asked for: a macOS job GitHub has no
@@ -1089,10 +1089,11 @@ jobs:
             pgo_note="The PGO builds are the same programs compiled with profile-guided optimization. Linux uses clang with Eglantine's profile; Windows uses clang-cl and ThinLTO with a profile trained in Eden on Ocarina of Time, so other games gain less. Prefer them when your CPU supports it."
           fi
 
-          # Highlights: the run's "notes" input, else RELEASE_NOTES.md in the repo.
+          # Highlights: the run's "notes" input, else docs/releases/<version>.md. Notes are kept per
+          # version so one release's highlights never carry over into the next.
           highlights="${INPUT_NOTES}"
-          if [[ -z "$highlights" && -f src/RELEASE_NOTES.md ]]; then
-            highlights=$(cat src/RELEASE_NOTES.md)
+          if [[ -z "$highlights" && -f "src/docs/releases/${RELEASE_VERSION}.md" ]]; then
+            highlights=$(cat "src/docs/releases/${RELEASE_VERSION}.md")
           fi
 
           # Changelog: commits since the newest earlier release (vX.Y.Z, or build-N before 1.0.0) in

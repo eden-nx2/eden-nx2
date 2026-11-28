@@ -61,13 +61,14 @@ jobs:
               if (/windows/i.test(os)) labels.add("windows");
               else if (/linux|steamos/i.test(os)) labels.add("linux");
               else if (/macos/i.test(os)) labels.add("MacOS");
+              else if (/android/i.test(os)) labels.add("android");
             }
 
             // Regression
             if (/- \[x\] This is a regression/i.test(sections["Regression"] || "")) {
               labels.add("regression");
             }
-            if (get("Last known working build")) labels.add("needs-bisect");
+            if (get("Last known working version")) labels.add("needs-bisect");
 
             if (labels.size) {
               await github.rest.issues.addLabels({
