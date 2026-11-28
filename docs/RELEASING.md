@@ -7,11 +7,11 @@ release, tagged `v<version>` and titled "Eden NX2 <version>":
 |---|---|
 | Windows x86_64 | `eden-windows-x86_64.zip` |
 | Linux x86_64 and aarch64 | AppImage and tar.gz |
+| macOS (Apple Silicon) | `eden-macos-arm64.zip`, only with **Build macOS** ticked |
+| Android arm64 | `eden-android-arm64.apk` |
 
 There are no PGO builds after 1.0.0: their profiles no longer matched much of the code. The
 updater moves 1.0.0's PGO builds to the standard packages.
-| macOS (Apple Silicon) | `eden-macos-arm64.zip`, only with **Build macOS** ticked |
-| Android arm64 | `eden-android-arm64.apk` |
 
 ## Publish a release
 
