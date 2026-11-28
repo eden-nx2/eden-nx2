@@ -60,13 +60,13 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
     steps:
-      # The Linux -pgo builds are the same programs compiled by clang against the repo's
-      # eglantine.profdata. Eden's profile (Eden-CI/PGO) comes from Switch 1 games: with it Mario
-      # Kart World ran at about half the speed of the normal build, with eglantine.profdata at
-      # about the same speed. Both Windows builds are clang-cl with ThinLTO; windows-x86_64-pgo
-      # adds eden-windows.profdata, an MSVC-ABI profile trained on Ocarina of Time (see
-      # docs/CI.md). Linux ARM64 has no PGO build (as in upstream #2532). MSVC still builds for development. macOS only when asked for: a macOS job
-      # GitHub has no runner for fails the whole run.
+      # One standard build per platform. The PGO builds (Linux with Eglantine's profile, Windows with
+      # one trained on Ocarina of Time) were dropped after 1.0.0: their profiles no longer match
+      # much of the code, and Lichii measured the Linux one at about the normal build's speed. The
+      # pgo matrix fields and steps still work if a platform with "pgo": true is added back; PGO
+      # builds of 1.0.0 update to the standard packages. Windows builds with clang-cl and ThinLTO
+      # (MSVC still builds for development). macOS only when asked for: a macOS job GitHub has no
+      # runner for fails the whole run.
       - name: Choose platforms
         id: platforms
         shell: bash
@@ -76,9 +76,7 @@ jobs:
           set -euo pipefail
           matrix='[
             {"platform": "linux-x86_64", "runner": "ubuntu-24.04"},
-            {"platform": "linux-x86_64-pgo", "runner": "ubuntu-24.04", "pgo": true},
             {"platform": "windows-x86_64", "runner": "windows-2022"},
-            {"platform": "windows-x86_64-pgo", "runner": "windows-2022", "pgo": true, "profile": "eden-windows.profdata"},
             {"platform": "linux-aarch64", "runner": "ubuntu-24.04-arm"}'
           if [[ "$WITH_MACOS" == true ]]; then
             matrix+=',
@@ -1018,8 +1016,8 @@ jobs:
           ls -la dist
 
           missing=()
-          for file in eden-android-arm64.apk eden-windows-x86_64.zip eden-windows-x86_64-pgo.zip \
-                      eden-linux-x86_64{,-pgo}.{AppImage,tar.gz} eden-linux-aarch64.{AppImage,tar.gz}; do
+          for file in eden-android-arm64.apk eden-windows-x86_64.zip \
+                      eden-linux-{x86_64,aarch64}.{AppImage,tar.gz}; do
             [[ -e "dist/$file" ]] || missing+=("$file")
           done
           if (( ${#missing[@]} )); then

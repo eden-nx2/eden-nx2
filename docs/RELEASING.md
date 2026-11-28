@@ -5,9 +5,11 @@ release, tagged `v<version>` and titled "Eden NX2 <version>":
 
 | Platform | Assets |
 |---|---|
-| Windows x86_64 | `eden-windows-x86_64.zip`, `eden-windows-x86_64-pgo.zip` |
-| Linux x86_64 | AppImage and tar.gz, standard and PGO |
-| Linux aarch64 | AppImage and tar.gz (no PGO build since 1.0.0) |
+| Windows x86_64 | `eden-windows-x86_64.zip` |
+| Linux x86_64 and aarch64 | AppImage and tar.gz |
+
+There are no PGO builds after 1.0.0: their profiles no longer matched much of the code. The
+updater moves 1.0.0's PGO builds to the standard packages.
 | macOS (Apple Silicon) | `eden-macos-arm64.zip`, only with **Build macOS** ticked |
 | Android arm64 | `eden-android-arm64.apk` |
 
@@ -25,7 +27,7 @@ release, tagged `v<version>` and titled "Eden NX2 <version>":
      it for a test release users shouldn't get as the main download.
    - **Build macOS**: off by default. GitHub's macOS runners have rarely been available to this
      repository, and a macOS job without one leaves the run red. Tick it to try anyway.
-4. Wait for the run (about 1–2 hours; the PGO and Android builds are the longest). The release
+4. Wait for the run (about an hour; the Android build is the longest). The release
    appears under **Releases** when Windows, Linux and Android have built; if one of them fails,
    nothing is published, so start a new run. With **Build macOS** ticked, a missing macOS build
    doesn't stop the release: it goes out without it and says so. **Re-run failed jobs** on that run
