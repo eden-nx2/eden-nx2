@@ -91,5 +91,5 @@ it: Android treats a new id as a different app, and users would lose their data.
 
 ## Android test builds
 
-The `android` workflow builds an APK on every push. On `nx2` it updates the `android-latest`
-pre-release, and an `android-<version>` tag publishes an Android-only release.
+The `android` workflow builds an APK on every push and keeps it with the run (Actions → the
+run → Artifacts). It publishes nothing: APKs reach users only through versioned releases.

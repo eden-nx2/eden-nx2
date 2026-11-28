@@ -58,7 +58,7 @@ See the build guides under [docs/](./docs/). CI is under `.github/workflows`:
 - `release-binaries.yml` builds Windows, Linux and macOS releases (`eden-<platform>` assets). It
   passes `-DEDEN_UPDATE_REPO=${{ github.repository }}`, so the built-in updater follows this
   repository's releases. Local builds follow none.
-- `android.yml` builds the arm64 APK on every push; an `android-<version>` tag publishes it.
+- `android.yml` builds the arm64 APK on every push and keeps it with the run.
 - `build-check.yml` builds pull requests.
 
 ## Compatibility and issue reports
