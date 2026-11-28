@@ -82,6 +82,26 @@ jobs:
           mkdir -p ~/.gradle/init.d
           cp .ci/android/maven-mirror.init.gradle ~/.gradle/init.d/
 
+      - name: Set up release signing
+        # Signed with the release key, a test APK installs over a released one and keeps the
+        # user's data. Pull requests from forks get no secrets and use the public debug key.
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        shell: bash
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::No ANDROID_KEYSTORE_B64 secret: the APK is signed with the public debug key"
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          {
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore"
+            echo "ANDROID_KEYSTORE_PASS=$KEYSTORE_PASS"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+          } >> "$GITHUB_ENV"
+
       - name: Build APK
         env:
           CCACHE: "true"
