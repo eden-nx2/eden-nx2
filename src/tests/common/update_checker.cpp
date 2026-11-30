@@ -172,6 +172,24 @@ TEST_CASE("PGO builds fall back to the standard asset, standard builds never get
     CHECK(release.GetPlatformAssets("macos-arm64-pgo").empty());
 }
 
+TEST_CASE("Android releases update to the APK and nothing else", "[updater]") {
+    auto release = MakeRelease("v1.0.1", "eden-android-arm64.apk");
+    release.assets.push_back("https://github.com/" + Repo() +
+                             "/releases/download/v1.0.1/eden-windows-x86_64.zip");
+    const auto apk = release.GetPlatformAssets("android-arm64");
+    REQUIRE(apk.size() == 1);
+    CHECK(apk[0].filename == "eden-android-arm64.apk");
+    CHECK(apk[0].url + apk[0].path ==
+          "https://github.com/" + Repo() + "/releases/download/v1.0.1/eden-android-arm64.apk");
+    CHECK(release.GetPlatformAssets("android-arm64-pgo").empty());
+
+    const auto update = UpdateChecker::SelectUpdate(std::array{release}, "v1.0.0", "android-arm64");
+    REQUIRE(update);
+    CHECK(update->tag == "v1.0.1");
+    const auto desktop_only = MakeRelease("v1.0.2", "eden-windows-x86_64.zip");
+    CHECK_FALSE(UpdateChecker::SelectUpdate(std::array{desktop_only}, "v1.0.1", "android-arm64"));
+}
+
 TEST_CASE("Linux installs only get the package they were installed from", "[updater]") {
     auto release = MakeRelease("build-71", "eden-linux-x86_64.AppImage");
     release.assets.push_back(

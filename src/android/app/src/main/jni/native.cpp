@@ -1941,7 +1941,8 @@ JNIEXPORT jobject JNICALL Java_io_github_zortos293_eden_NativeLibrary_checkForUp
     // TODO(crueter): Handling for multiple assets?
     // Maybe another data class x(
     for (const Common::Net::Asset &a : assets) {
-        const auto jaurl = env->NewStringUTF(a.path.c_str());
+        // The downloader needs the whole address, host included.
+        const auto jaurl = env->NewStringUTF((a.url + a.path).c_str());
         env->CallVoidMethod(updateResult, addAsset, jaurl);
         env->DeleteLocalRef(jaurl);
     }

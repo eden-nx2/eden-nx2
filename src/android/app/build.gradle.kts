@@ -98,6 +98,21 @@ android {
                     ))
                 }
 
+                // A published release (CI sets EDEN_BUILD_TAG=v<version> and the repository)
+                // knows its version and checks that repository for newer APKs.
+                val releaseTag = System.getenv("EDEN_BUILD_TAG").orEmpty()
+                val updateRepo = System.getenv("EDEN_UPDATE_REPO").orEmpty()
+                if (!isNightly && Regex("^v\\d+\\.\\d+\\.\\d+$").matches(releaseTag) &&
+                    updateRepo.isNotEmpty()
+                ) {
+                    arguments.addAll(listOf(
+                        "-DENABLE_UPDATE_CHECKER=ON",
+                        "-DEDEN_BUILD_TAG=$releaseTag",
+                        "-DEDEN_BUILD_PLATFORM=android-arm64",
+                        "-DEDEN_UPDATE_REPO=$updateRepo",
+                    ))
+                }
+
                 abiFilters("arm64-v8a")
             }
         }

@@ -98,6 +98,8 @@ std::vector<Asset> Release::GetPlatformAssets(std::string_view platform,
         }
     } else if (platform == "windows-x86_64" || (platform == "macos-arm64" && !pgo)) {
         extensions = {".zip"};
+    } else if (platform == "android-arm64" && !pgo) {
+        extensions = {".apk"};
     } else {
         return {};
     }

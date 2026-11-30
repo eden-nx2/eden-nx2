@@ -931,6 +931,9 @@ jobs:
           CPM_SOURCE_CACHE: ${{ github.workspace }}/.cache/cpm
           # The APK's versionName: the release's version.
           GIT_TAG_NAME: ${{ needs.prepare-release.outputs.version }}
+          # Built into the app so its updater finds newer releases (only for v<version> tags).
+          EDEN_BUILD_TAG: ${{ needs.prepare-release.outputs.tag }}
+          EDEN_UPDATE_REPO: ${{ github.repository }}
         shell: bash
         run: |
           set -o pipefail

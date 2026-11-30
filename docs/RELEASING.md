@@ -59,9 +59,12 @@ Edit the notes afterwards on the release page if needed.
 
 ## Updates inside the app
 
-Desktop builds bake in the release tag (`v1.0.0`) and `EDEN_UPDATE_REPO` (this repository), and
-the built-in updater offers this repository's releases with a higher version. The app shows the
-version in its title bar and About dialog; the APK's version name is the same version.
+Every release build, Android included, bakes in its tag (`v1.0.0`) and `EDEN_UPDATE_REPO` (this
+repository). On launch the app checks this repository's releases for a higher version: the desktop
+app downloads and swaps in its own package, and the Android app downloads the APK and installs it
+over itself (Settings → Check for Updates turns this off). The app shows the version in its title
+bar and About screen; the APK's version name is the same version. Test runs (`test-N`) and CI
+builds have no version and never check.
 
 ## Android signing
 
