@@ -1928,6 +1928,14 @@ void TextureCache<P>::ReplaceColorFeedbackViews(std::span<ImageViewInOut> views)
     // A draw that samples its own colour target reads it while the host writes it, a feedback
     // loop: RADV reads compressed tiles back as garbage (DK Bananza's video panel came out in
     // tiles). Maxwell reads the texel before the draw's write lands, so sample a copy instead.
+    // NVIDIA's driver behaves like Maxwell here (a sample sees the target as it was before this
+    // draw's writes): copying there cost TOTK ~1300 full-target copies (~4.7 GiB) a frame at
+    // native resolution, so on NVIDIA such targets keep the loop like rescaled, multisampled and
+    // sparse ones do.
+    bool keep_loop_for_vendor = false;
+    if constexpr (requires { runtime.device.IsNvidia(); }) {
+        keep_loop_for_vendor = runtime.device.IsNvidia();
+    }
     boost::container::small_vector<ImageId, 4> used_shadows;
     const auto& regs = maxwell3d->regs;
     for (ImageViewInOut& view : views) {
@@ -1949,7 +1957,8 @@ void TextureCache<P>::ReplaceColorFeedbackViews(std::span<ImageViewInOut> views)
         // sparse ones, whose copy would be made sparse as well.
         constexpr ImageFlagBits sparse_flags =
             ImageFlagBits::Unbacked | ImageFlagBits::SparseLayers | ImageFlagBits::SparseTiles;
-        if (!is_target || True(slot_images[image_id].flags & ImageFlagBits::Rescaled) ||
+        if (!is_target || keep_loop_for_vendor ||
+            True(slot_images[image_id].flags & ImageFlagBits::Rescaled) ||
             True(slot_images[image_id].flags & sparse_flags) ||
             slot_images[image_id].info.num_samples != 1) {
             continue;
